@@ -11,11 +11,13 @@ _try_to_dict``).
 
 import base64
 import binascii
+import io
 import mimetypes
 import os
 import re
 import time
 import warnings
+import wave
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from numbers import Real
@@ -444,6 +446,18 @@ def _infer_audio_mime_type(response: Any, response_format: Any = None) -> str:
         )
 
     return "application/octet-stream"
+
+
+def _pcm_to_wav(audio: bytes, *, sample_rate: int, num_channels: int) -> bytes:
+    """Wrap signed 16-bit PCM audio bytes in a WAV container."""
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav_file:
+        writer: Any = wav_file
+        writer.setnchannels(num_channels)  # pylint: disable=no-member
+        writer.setsampwidth(2)  # pylint: disable=no-member
+        writer.setframerate(sample_rate)  # pylint: disable=no-member
+        writer.writeframes(audio)  # pylint: disable=no-member
+    return buffer.getvalue()
 
 
 def _extract_audio_output(

@@ -2,13 +2,12 @@
 
 import asyncio
 import contextlib
-import io
 import json
 import time
-import wave
 from contextvars import ContextVar
 from typing import Any
 
+from braintrust.integrations.utils import _pcm_to_wav
 from braintrust.logger import (
     NOOP_SPAN,
     Attachment,
@@ -690,17 +689,6 @@ def _pop_playback_audio(obj: Any) -> Attachment | None:
         filename=f"agent_speaking{suffix}.pcm",
         content_type="audio/pcm",
     )
-
-
-def _pcm_to_wav(audio: bytes, *, sample_rate: int, num_channels: int) -> bytes:
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as wav_file:
-        writer: Any = wav_file
-        writer.setnchannels(num_channels)  # pylint: disable=no-member
-        writer.setsampwidth(2)  # pylint: disable=no-member
-        writer.setframerate(sample_rate)  # pylint: disable=no-member
-        writer.writeframes(audio)  # pylint: disable=no-member
-    return buffer.getvalue()
 
 
 _AGENT_TURN_METADATA_FIELDS = (

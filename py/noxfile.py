@@ -373,6 +373,22 @@ def test_livekit_agents(session, version):
     _run_tests(session, f"{INTEGRATION_DIR}/livekit_agents/test_livekit_agents.py", version=version, env=env)
 
 
+PIPECAT_VERSIONS = _get_matrix_versions("pipecat-ai")
+
+
+@nox.session()
+@nox.parametrize("version", PIPECAT_VERSIONS, ids=PIPECAT_VERSIONS)
+def test_pipecat(session, version):
+    if sys.version_info < (3, 11):
+        session.skip("Pipecat AI 1.x requires Python 3.11+")
+    if sys.version_info >= (3, 14):
+        session.skip("Pipecat AI's onnxruntime dependency does not ship Python 3.14 wheels")
+    _install_test_deps(session)
+    _install_group_locked(session, "test-pipecat")
+    _install_matrix_dep(session, "pipecat-ai", version)
+    _run_tests(session, f"{INTEGRATION_DIR}/pipecat/test_pipecat.py", version=version)
+
+
 STRANDS_VERSIONS = _get_matrix_versions("strands-agents")
 
 
